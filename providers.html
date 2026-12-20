@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAONSAATHI - Providers</title>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:15px;color:#193729}
+header{background:#16834a;color:white;padding:18px;border-radius:12px}
+.card{background:white;padding:18px;margin-top:15px;border-radius:12px}
+label{display:block;font-weight:bold;margin:13px 0 6px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccd8ce;border-radius:8px;font-size:15px}
+textarea{min-height:75px}
+button{background:#16834a;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin-top:12px;cursor:pointer}
+.delete{background:#b42318}
+.provider{border:1px solid #dce5df;padding:14px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.provider h3{color:#16834a;margin:0 0 10px}
+.note{font-size:13px;color:#68796d}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🌾 GAONSAATHI</h2>
+<p>Provider Management</p>
+</header>
+
+<div class="card">
+<h3>👋 Admin Panel</h3>
+<p id="status">Checking login...</p>
+<button id="dashboard">DASHBOARD</button>
+<button id="logout" style="background:#b42318">LOGOUT</button>
+</div>
+
+<div class="card">
+<h3>➕ Add New Provider</h3>
+
+<form id="providerForm">
+
+<label>Provider Name</label>
+<input id="name" required placeholder="Provider ka naam">
+
+<label>Mobile Number</label>
+<input id="phone" type="tel" inputmode="numeric"
+pattern="[0-9]{10}" maxlength="10" required
+placeholder="10 digit mobile number">
+
+<label>Village / Location</label>
+<input id="village" required value="Pokhraira, Samastipur">
+
+<label>Service Category</label>
+<select id="service" required>
+<option value="">Select Service</option>
+<option>Kisan Seva</option>
+<option>Transport</option>
+<option>Repair</option>
+<option>Home Service</option>
+</select>
+
+<label>Work Details</label>
+<textarea id="details" required
+placeholder="Jaise Tractor, Thresher, Car, Electrician..."></textarea>
+
+<label>Provider Status</label>
+<select id="active">
+<option value="Active">Active</option>
+<option value="Inactive">Inactive</option>
+</select>
+
+<button id="saveBtn" type="submit">SAVE PROVIDER</button>
+<p id="message" class="note"></p>
+
+</form>
+</div>
+
+<div class="card">
+<h3>👨‍🔧 All Providers</h3>
+<p id="loading">Loading providers...</p>
+<div id="providerList"></div>
+</div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+ getAuth,onAuthStateChanged,signOut
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+ getFirestore,collection,addDoc,getDocs,deleteDoc,doc,serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
+ authDomain: "gaonsaathi-25931.firebaseapp.com",
+ projectId: "gaonsaathi-25931",
+ storageBucket: "gaonsaathi-25931.firebasestorage.app",
+ messagingSenderId: "718935725321",
+ appId: "1:718935725321:web:f554a14202d0b5971fefd8"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const ADMIN_UIDS=[
+ "D8IoSu2a5RW9zgcPi7nA5eZk8JF3",
+ "ZLRpQFpSiAWnHmt8JByrl5pe3aK2"
+];
+
+let currentUser=null;
+
+const form=document.getElementById("providerForm");
+const list=document.getElementById("providerList");
+const loading=document.getElementById("loading");
+const saveBtn=document.getElementById("saveBtn");
+
+async function loadProviders(){
+
+ loading.textContent="Loading providers...";
+ list.replaceChildren();
+
+ try{
+
+ const snapshot=await getDocs(collection(db,"providers"));
+
+ if(snapshot.empty){
+   loading.textContent="Abhi koi provider nahi hai.";
+   return;
+ }
+
+ snapshot.forEach(item=>{
+
+   const p=item.data();
+
+   const box=document.createElement("div");
+   box.className="provider";
+
+   const title=document.createElement("h3");
+   title.textContent=p.name||"Provider";
+
+   box.appendChild(title);
+
+   const fields=[
+     ["Mobile",p.phone],
+     ["Location",p.village],
+     ["Service",p.service],
+     ["Work",p.details],
+     ["Status",p.active]
+   ];
+
+   fields.forEach(([label,value])=>{
+     const line=document.createElement("p");
+     line.textContent=label+": "+(value||"-");
+     box.appendChild(line);
+   });
+
+   const remove=document.createElement("button");
+   remove.className="delete";
+   remove.textContent="DELETE PROVIDER";
+
+   remove.addEventListener("click",async()=>{
+
+     if(!confirm("Kya aap is provider ko delete karna chahte hain?")) return;
+
+     try{
+       await deleteDoc(doc(db,"providers",item.id));
+       alert("Provider deleted!");
+       loadProviders();
+     }catch(error){
+       alert("Delete Error: "+error.message);
+     }
+
+   });
+
+   box.appendChild(remove);
+   list.appendChild(box);
+
+ });
+
+ loading.textContent="Providers loaded successfully.";
+
+ }catch(error){
+   loading.textContent="Error: "+error.message;
+ }
+}
+
+form.addEventListener("submit",async(e)=>{
+
+ e.preventDefault();
+
+ if(!form.reportValidity()) return;
+
+ if(!currentUser) return;
+
+ saveBtn.disabled=true;
+ saveBtn.textContent="Saving...";
+
+ const provider={
+   name:document.getElementById("name").value.trim(),
+   phone:document.getElementById("phone").value.trim(),
+   village:document.getElementById("village").value.trim(),
+   service:document.getElementById("service").value,
+   details:document.getElementById("details").value.trim(),
+   active:document.getElementById("active").value,
+   createdAt:serverTimestamp()
+ };
+
+ try{
+
+   await addDoc(collection(db,"providers"),provider);
+
+   document.getElementById("message").textContent=
+     "✅ Provider successfully saved!";
+
+   form.reset();
+   document.getElementById("village").value=
+     "Pokhraira, Samastipur";
+
+   await loadProviders();
+
+ }catch(error){
+
+   document.getElementById("message").textContent=
+     "Error: "+error.message;
+
+ }finally{
+
+   saveBtn.disabled=false;
+   saveBtn.textContent="SAVE PROVIDER";
+
+ }
+
+});
+
+onAuthStateChanged(auth,user=>{
+
+ if(!user||!ADMIN_UIDS.includes(user.uid)){
+   window.location.href="admin.html";
+   return;
+ }
+
+ currentUser=user;
+
+ document.getElementById("status").textContent=
+   "Logged in as "+user.email;
+
+ loadProviders();
+
+});
+
+document.getElementById("dashboard").addEventListener("click",()=>{
+ window.location.href="dashboard.html";
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+ await signOut(auth);
+ window.location.href="admin.html";
+});
+
+</script>
+
+</body>
+</html>
