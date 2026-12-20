@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -7,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#176b45">
 <title>GAONSAATHI - Booking</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f7f3;color:#193729;font-family:Arial,sans-serif}
@@ -26,10 +26,13 @@ label{display:block;font-weight:bold;font-size:14px;margin:13px 0 6px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #ccd8ce;border-radius:9px;font-size:15px;background:white}
 textarea{min-height:85px;resize:vertical}
 button{width:100%;background:#176b45;color:white;border:0;padding:15px;border-radius:10px;font-size:16px;font-weight:bold;margin-top:18px}
+button:disabled{opacity:.6}
 .note{font-size:12px;color:#66766c;line-height:1.5}
+#message{font-size:14px;line-height:1.5}
 footer{text-align:center;padding:22px;color:#728077;font-size:12px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🌾 GAONSAATHI</h1>
@@ -43,16 +46,27 @@ footer{text-align:center;padding:22px;color:#728077;font-size:12px}
 
 <div class="grid">
 <div class="service" data-service="Kisan Seva">
-<div class="emoji">🚜</div><h3>Kisan Seva</h3><p>Tractor, Thresher</p>
+<div class="emoji">🚜</div>
+<h3>Kisan Seva</h3>
+<p>Tractor, Thresher</p>
 </div>
+
 <div class="service" data-service="Transport">
-<div class="emoji">🚗</div><h3>Transport</h3><p>Car, Booking</p>
+<div class="emoji">🚗</div>
+<h3>Transport</h3>
+<p>Car, Booking</p>
 </div>
+
 <div class="service" data-service="Repair">
-<div class="emoji">🔧</div><h3>Repair</h3><p>Plumber, Electrician</p>
+<div class="emoji">🔧</div>
+<h3>Repair</h3>
+<p>Plumber, Electrician</p>
 </div>
+
 <div class="service" data-service="Home Service">
-<div class="emoji">🏠</div><h3>Home Service</h3><p>Mistri, Motor Repair</p>
+<div class="emoji">🏠</div>
+<h3>Home Service</h3>
+<p>Mistri, Motor Repair</p>
 </div>
 </div>
 
@@ -72,49 +86,143 @@ footer{text-align:center;padding:22px;color:#728077;font-size:12px}
 <input id="name" required placeholder="Apna naam likhein">
 
 <label>Mobile Number</label>
-<input id="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit mobile number">
+<input id="phone" type="tel" inputmode="numeric"
+pattern="[0-9]{10}" maxlength="10" required
+placeholder="10 digit mobile number">
 
 <label>Gaon / Location</label>
 <input id="village" required value="Pokhraira, Samastipur">
 
 <label>Kaunsa Kaam Chahiye?</label>
-<textarea id="details" required placeholder="Jaise tractor chahiye, car chahiye..."></textarea>
+<textarea id="details" required
+placeholder="Jaise tractor chahiye, car chahiye..."></textarea>
 
-<button type="submit">WhatsApp par Booking Karein</button>
-<p class="note">Booking WhatsApp par bheji jayegi. Service aur rate ki pushti hamari team karegi.</p>
+<button id="submitBtn" type="submit">
+WhatsApp par Booking Karein
+</button>
+
+<p id="message" class="note">
+Booking WhatsApp par bheji jayegi. Service aur rate ki pushti hamari team karegi.
+</p>
 </form>
 </main>
 
-<footer>GAONSAATHI © 2026<br>Apna Gaon, Apni Service</footer>
+<footer>
+GAONSAATHI © 2026<br>
+Apna Gaon, Apni Service
+</footer>
 
-<script>
-const cards=document.querySelectorAll('.service');
-const service=document.getElementById('service');
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
-cards.forEach(card=>{
- card.addEventListener('click',()=>{
-  cards.forEach(c=>c.classList.remove('active'));
-  card.classList.add('active');
-  service.value=card.dataset.service;
-  document.getElementById('bookingForm').scrollIntoView({behavior:'smooth'});
- });
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
+  authDomain: "gaonsaathi-25931.firebaseapp.com",
+  projectId: "gaonsaathi-25931",
+  storageBucket: "gaonsaathi-25931.firebasestorage.app",
+  messagingSenderId: "718935725321",
+  appId: "1:718935725321:web:f554a14202d0b5971fefd8",
+  measurementId: "G-172Q4NSCXF"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const cards = document.querySelectorAll(".service");
+const service = document.getElementById("service");
+const form = document.getElementById("bookingForm");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+cards.forEach(card => {
+  card.addEventListener("click", () => {
+    cards.forEach(c => c.classList.remove("active"));
+    card.classList.add("active");
+
+    service.value = card.dataset.service;
+
+    form.scrollIntoView({behavior:"smooth"});
+  });
 });
 
-document.getElementById('bookingForm').addEventListener('submit',function(e){
- e.preventDefault();
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
 
- const ADMIN_NUMBER="919709008290";
+  if (!form.reportValidity()) return;
 
- const msg=
- "🌾 GAONSAATHI NEW BOOKING\n\n"+
- "Service: "+service.value+"\n"+
- "Name: "+document.getElementById('name').value+"\n"+
- "Mobile: "+document.getElementById('phone').value+"\n"+
- "Location: "+document.getElementById('village').value+"\n"+
- "Work: "+document.getElementById('details').value;
+  const ADMIN_NUMBER = "919709008290";
 
- window.open("https://wa.me/"+ADMIN_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+  const booking = {
+    service: service.value,
+    name: document.getElementById("name").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    village: document.getElementById("village").value.trim(),
+    details: document.getElementById("details").value.trim(),
+    status: "Pending",
+    createdAt: serverTimestamp()
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Booking Save Ho Rahi Hai...";
+  message.textContent = "Please wait...";
+
+  // WhatsApp window pehle open karte hain,
+  // taaki browser popup ko block na kare.
+  const whatsappWindow = window.open("about:blank", "_blank");
+
+  try {
+    await addDoc(collection(db, "bookings"), booking);
+
+    const msg =
+      "🌾 GAONSAATHI NEW BOOKING\n\n" +
+      "Service: " + booking.service + "\n" +
+      "Name: " + booking.name + "\n" +
+      "Mobile: " + booking.phone + "\n" +
+      "Location: " + booking.village + "\n" +
+      "Work: " + booking.details;
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href =
+        "https://wa.me/" + ADMIN_NUMBER +
+        "?text=" + encodeURIComponent(msg);
+    } else {
+      window.location.href =
+        "https://wa.me/" + ADMIN_NUMBER +
+        "?text=" + encodeURIComponent(msg);
+    }
+
+    message.textContent =
+      "✅ Booking Firebase mein save ho gayi hai!";
+
+    form.reset();
+    document.getElementById("village").value =
+      "Pokhraira, Samastipur";
+
+    cards.forEach(c => c.classList.remove("active"));
+
+  } catch (error) {
+    console.error("Booking Error:", error);
+
+    if (whatsappWindow) whatsappWindow.close();
+
+    message.textContent =
+      "❌ Booking save nahi hui. Internet ya Firebase Rules check karein. Error: " +
+      error.message;
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "WhatsApp par Booking Karein";
+  }
 });
 </script>
+
 </body>
 </html>
