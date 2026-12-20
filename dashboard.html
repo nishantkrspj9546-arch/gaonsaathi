@@ -49,7 +49,10 @@ const firebaseConfig = {
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-const ADMIN_UID="D8IoSu2a5RW9zgcPi7nA5eZk8JF3";
+const ADMIN_UIDS = [
+  "D8IoSu2a5RW9zgcPi7nA5eZk8JF3",
+  "ZLRpQFpSiAWnHmt8JByrl5pe3aK2"
+];
 
 onAuthStateChanged(auth,(user)=>{
  if(!user || user.uid!==ADMIN_UID){
