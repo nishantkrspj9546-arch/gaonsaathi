@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAONSAATHI Admin Dashboard</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:20px}
+header{background:#16834a;color:white;padding:18px;border-radius:12px}
+.card{background:white;padding:18px;margin-top:15px;border-radius:12px}
+button{background:#16834a;color:white;border:0;padding:12px 18px;border-radius:8px}
+#status{color:#555}
+</style>
+</head>
+<body>
+
+<header>
+<h2>GAONSAATHI</h2>
+<p>Admin Dashboard</p>
+</header>
+
+<div class="card">
+<h3>Welcome Admin 👋</h3>
+<p id="status">Checking login...</p>
+<button id="logout">LOGOUT</button>
+</div>
+
+<div class="card">
+<h3>Total Bookings</h3>
+<h1 id="total">0</h1>
+<p>Booking records will appear here after secure booking integration.</p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
+ authDomain: "gaonsaathi-25931.firebaseapp.com",
+ projectId: "gaonsaathi-25931",
+ storageBucket: "gaonsaathi-25931.firebasestorage.app",
+ messagingSenderId: "718935725321",
+ appId: "1:718935725321:web:f554a14202d0b5971fefd8"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const ADMIN_UID="D8IoSu2a5RW9zgcPi7nA5eZk8JF3";
+
+onAuthStateChanged(auth,(user)=>{
+ if(!user || user.uid!==ADMIN_UID){
+  window.location.href="admin.html";
+  return;
+ }
+ document.getElementById("status").textContent="Logged in as "+user.email;
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+ await signOut(auth);
+ window.location.href="admin.html";
+});
+</script>
+</body>
+</html>
