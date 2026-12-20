@@ -3,40 +3,123 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GAONSAATHI Admin Dashboard</title>
+
 <style>
-body{font-family:Arial;background:#f1f5f9;margin:0;padding:20px}
-header{background:#16834a;color:white;padding:18px;border-radius:12px}
-.card{background:white;padding:18px;margin-top:15px;border-radius:12px}
-button{background:#16834a;color:white;border:0;padding:12px 18px;border-radius:8px}
-#status{color:#555}
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ margin:0;
+ padding:15px;
+ color:#193729;
+}
+header{
+ background:#16834a;
+ color:white;
+ padding:18px;
+ border-radius:12px;
+}
+.card{
+ background:white;
+ padding:18px;
+ margin-top:15px;
+ border-radius:12px;
+ box-shadow:0 2px 8px #00000008;
+}
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.stat h1{margin:8px 0;color:#16834a}
+button{
+ background:#16834a;
+ color:white;
+ border:0;
+ padding:12px 18px;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#logout{background:#b42318}
+#status{color:#555;overflow-wrap:anywhere}
+.booking{
+ border:1px solid #dce5df;
+ padding:14px;
+ border-radius:10px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+.booking h3{margin:0 0 10px;color:#16834a}
+.booking p{margin:7px 0;font-size:14px}
+.pending{
+ display:inline-block;
+ background:#fff1c2;
+ color:#805b00;
+ padding:5px 10px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+}
+.small{font-size:12px;color:#68796d}
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>GAONSAATHI</h2>
+<h2>🌾 GAONSAATHI</h2>
 <p>Admin Dashboard</p>
 </header>
 
 <div class="card">
 <h3>Welcome Admin 👋</h3>
 <p id="status">Checking login...</p>
+<button id="refresh">REFRESH BOOKINGS</button>
 <button id="logout">LOGOUT</button>
 </div>
 
-<div class="card">
-<h3>Total Bookings</h3>
+<div class="stats">
+<div class="card stat">
+<p>Total Bookings</p>
 <h1 id="total">0</h1>
-<p>Booking records will appear here after secure booking integration.</p>
+</div>
+
+<div class="card stat">
+<p>Pending Bookings</p>
+<h1 id="pending">0</h1>
+</div>
+</div>
+
+<div class="card">
+<h3>📋 All Bookings</h3>
+<p id="loading">Loading bookings...</p>
+<div id="bookingList"></div>
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
- getAuth,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+ getAuth,
+ onAuthStateChanged,
+ signOut
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ getDocs,
+ query,
+ orderBy
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 
 const firebaseConfig = {
  apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
@@ -47,25 +130,114 @@ const firebaseConfig = {
  appId: "1:718935725321:web:f554a14202d0b5971fefd8"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
 const ADMIN_UIDS = [
-  "D8IoSu2a5RW9zgcPi7nA5eZk8JF3",
-  "ZLRpQFpSiAWnHmt8JByrl5pe3aK2"
+ "D8IoSu2a5RW9zgcPi7nA5eZk8JF3",
+ "ZLRpQFpSiAWnHmt8JByrl5pe3aK2"
 ];
 
-onAuthStateChanged(auth,(user)=>{
+const statusText = document.getElementById("status");
+const bookingList = document.getElementById("bookingList");
+const loading = document.getElementById("loading");
+
+let currentUser = null;
+
+function showBookings(){
+
+ loading.textContent = "Loading bookings...";
+ bookingList.replaceChildren();
+
+ getDocs(query(
+   collection(db,"bookings"),
+   orderBy("createdAt","desc")
+ )).then(snapshot=>{
+
+   document.getElementById("total").textContent =
+     snapshot.size;
+
+   let pendingCount = 0;
+
+   if(snapshot.empty){
+     loading.textContent = "Abhi koi booking nahi hai.";
+     document.getElementById("pending").textContent = "0";
+     return;
+   }
+
+   snapshot.forEach(docSnap=>{
+
+     const b = docSnap.data();
+
+     if(b.status === "Pending") pendingCount++;
+
+     const card = document.createElement("div");
+     card.className = "booking";
+
+     const title = document.createElement("h3");
+     title.textContent = b.service || "Service";
+
+     const badge = document.createElement("span");
+     badge.className = "pending";
+     badge.textContent = b.status || "Unknown";
+
+     const fields = [
+       ["Name",b.name],
+       ["Mobile",b.phone],
+       ["Location",b.village],
+       ["Work",b.details],
+       ["Date",b.createdAt?.toDate?.().toLocaleString("en-IN") || "Not available"]
+     ];
+
+     card.append(title,badge);
+
+     fields.forEach(([label,value])=>{
+       const p = document.createElement("p");
+       p.textContent = label + ": " + (value || "-");
+       card.appendChild(p);
+     });
+
+     bookingList.appendChild(card);
+   });
+
+   document.getElementById("pending").textContent =
+     pendingCount;
+
+   loading.textContent = "Bookings loaded successfully.";
+
+ }).catch(error=>{
+   console.error(error);
+   loading.textContent =
+     "Error loading bookings: " + error.message;
+ });
+}
+
+onAuthStateChanged(auth,user=>{
+
  if(!user || !ADMIN_UIDS.includes(user.uid)){
-  window.location.href="admin.html";
-  return;
+   window.location.href = "admin.html";
+   return;
  }
- document.getElementById("status").textContent="Logged in as "+user.email;
+
+ currentUser = user;
+
+ statusText.textContent =
+   "Logged in as " + user.email;
+
+ showBookings();
+});
+
+document.getElementById("refresh").addEventListener("click",()=>{
+ if(currentUser) showBookings();
 });
 
 document.getElementById("logout").addEventListener("click",async()=>{
  await signOut(auth);
- window.location.href="admin.html";
+ window.location.href = "admin.html";
 });
+
 </script>
+
 </body>
 </html>
