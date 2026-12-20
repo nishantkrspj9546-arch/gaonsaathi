@@ -55,7 +55,7 @@ const ADMIN_UIDS = [
 ];
 
 onAuthStateChanged(auth,(user)=>{
- if(!user || user.uid!==ADMIN_UID){
+ if(!user || !ADMIN_UIDS.includes(user.uid)){
   window.location.href="admin.html";
   return;
  }
