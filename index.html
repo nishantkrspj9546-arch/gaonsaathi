@@ -3,77 +3,98 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#176b45">
-<title>GAONSAATHI - Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAONSAATHI - Apna Gaon Apni Service</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f3;color:#193729;font-family:Arial,sans-serif}
-header{background:#176b45;color:white;padding:23px 18px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:27px}
-header p{margin:7px 0 0}
-main{padding:18px;max-width:600px;margin:auto}
-h2{font-size:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.service{background:white;border:2px solid #e2ebe4;border-radius:14px;padding:17px 8px;text-align:center;cursor:pointer}
-.service.active{border-color:#176b45;background:#e9f5ec}
-.emoji{font-size:32px}
-.service h3{font-size:15px;margin:8px 0 3px}
-.service p{font-size:12px;color:#68796d;margin:0}
-form{background:white;padding:17px;border-radius:16px;margin-top:22px}
-label{display:block;font-weight:bold;font-size:14px;margin:13px 0 6px}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ccd8ce;border-radius:9px;font-size:15px;background:white}
-textarea{min-height:85px;resize:vertical}
-button{width:100%;background:#176b45;color:white;border:0;padding:15px;border-radius:10px;font-size:16px;font-weight:bold;margin-top:18px}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f8f1;color:#222}
+header{background:#176b35;color:white;padding:20px;text-align:center}
+header h2{margin:0 0 6px}
+.container{max-width:600px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 10px #0001}
+h3{color:#176b35;margin-top:0}
+button{background:#198754;color:white;border:0;padding:12px 16px;border-radius:8px;cursor:pointer;font-size:15px}
 button:disabled{opacity:.6}
-.note{font-size:12px;color:#66766c;line-height:1.5}
-#message{font-size:14px;line-height:1.5}
-footer{text-align:center;padding:22px;color:#728077;font-size:12px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tabs button{flex:1;background:#ddd;color:#222}
+.tabs button.active{background:#176b35;color:white}
+.full{width:100%}
+.hidden{display:none}
+.small{font-size:13px;color:#666}
+.service{display:inline-block;background:#e8f5e9;padding:10px;border-radius:8px;margin:4px}
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>🌾 GAONSAATHI</h1>
+<h2>🌾 GAONSAATHI</h2>
 <p>Apna Gaon, Apni Service</p>
-<p>📍 Pokhraira, Samastipur, Bihar</p>
+<small>Pokhraira, Samastipur, Bihar</small>
 </header>
 
-<main>
-<h2>Namaste! 👋</h2>
-<p>Apni zarurat ki service select karein.</p>
+<div class="container">
 
-<div class="grid">
-<div class="service" data-service="Kisan Seva">
-<div class="emoji">🚜</div>
-<h3>Kisan Seva</h3>
-<p>Tractor, Thresher</p>
-</div>
+<div class="card" id="loginBox">
+<h3>GAONSAATHI Login</h3>
 
-<div class="service" data-service="Transport">
-<div class="emoji">🚗</div>
-<h3>Transport</h3>
-<p>Car, Booking</p>
+<div class="tabs">
+<button id="customerTab" class="active" onclick="setMode('customer')">Customer</button>
+<button id="adminTab" onclick="setMode('admin')">Admin</button>
 </div>
 
-<div class="service" data-service="Repair">
-<div class="emoji">🔧</div>
-<h3>Repair</h3>
-<p>Plumber, Electrician</p>
+<div id="signupArea">
+<label>Customer Name</label>
+<input id="signupName" placeholder="Apna naam">
+
+<label>Gmail ID</label>
+<input id="email" type="email" placeholder="example@gmail.com">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+
+<button class="full" id="signupBtn" onclick="signup()">Create Customer Account</button>
+<p class="small">Pehle se account hai? Login button use karein.</p>
+<button class="full" onclick="setLoginMode()">Already have an account? Login</button>
 </div>
 
-<div class="service" data-service="Home Service">
-<div class="emoji">🏠</div>
-<h3>Home Service</h3>
-<p>Mistri, Motor Repair</p>
+<div id="loginArea" class="hidden">
+<label>Gmail ID</label>
+<input id="loginEmail" type="email" placeholder="example@gmail.com">
+
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Password">
+
+<button class="full" onclick="login()">Login</button>
+
+<p class="small" id="loginHint">Customer account se login karein.</p>
+<button class="full" onclick="setSignupMode()">Create New Customer Account</button>
 </div>
+
+<p id="message"></p>
 </div>
+
+<div class="card hidden" id="customerArea">
+<h3>Welcome to GAONSAATHI 🎉</h3>
+<p id="customerEmail"></p>
+<button onclick="logout()">Logout</button>
+
+<hr>
+
+<h3>Available Services</h3>
+<div class="service">🚜 Kisan Seva</div>
+<div class="service">🚗 Transport</div>
+<div class="service">🔧 Repair</div>
+<div class="service">🏠 Home Service</div>
+
+<hr>
+
+<h3>Book Your Service</h3>
 
 <form id="bookingForm">
-<h2>📋 Booking Details</h2>
-
-<label>Service</label>
+<label>Service Select Karein</label>
 <select id="service" required>
 <option value="">Select Service</option>
 <option>Kisan Seva</option>
@@ -83,146 +104,227 @@ footer{text-align:center;padding:22px;color:#728077;font-size:12px}
 </select>
 
 <label>Aapka Naam</label>
-<input id="name" required placeholder="Apna naam likhein">
+<input id="name" required placeholder="Customer name">
 
 <label>Mobile Number</label>
-<input id="phone" type="tel" inputmode="numeric"
-pattern="[0-9]{10}" maxlength="10" required
-placeholder="10 digit mobile number">
+<input id="phone" type="tel" maxlength="10" required placeholder="10 digit mobile number">
 
-<label>Gaon / Location</label>
+<label>Village / Location</label>
 <input id="village" required value="Pokhraira, Samastipur">
 
-<label>Kaunsa Kaam Chahiye?</label>
-<textarea id="details" required
-placeholder="Jaise tractor chahiye, car chahiye..."></textarea>
+<label>Service Details</label>
+<textarea id="details" rows="4" required placeholder="Aapko kis service ki zarurat hai?"></textarea>
 
-<button id="submitBtn" type="submit">
-WhatsApp par Booking Karein
-</button>
-
-<p id="message" class="note">
-Booking WhatsApp par bheji jayegi. Service aur rate ki pushti hamari team karegi.
-</p>
+<button class="full" type="submit" id="bookBtn">Submit Booking</button>
 </form>
-</main>
+</div>
 
-<footer>
-GAONSAATHI © 2026<br>
-Apna Gaon, Apni Service
-</footer>
+<div class="card hidden" id="adminArea">
+<h3>Admin Login Successful ✅</h3>
+<p id="adminEmail"></p>
+<p>Admin Panel par jaane ke liye:</p>
+<a href="dashboard.html"><button class="full">Open Admin Dashboard</button></a>
+<br><br>
+<a href="providers.html"><button class="full">Provider Management</button></a>
+<br><br>
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
 
 <script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  serverTimestamp
-}
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
-  authDomain: "gaonsaathi-25931.firebaseapp.com",
-  projectId: "gaonsaathi-25931",
-  storageBucket: "gaonsaathi-25931.firebasestorage.app",
-  messagingSenderId: "718935725321",
-  appId: "1:718935725321:web:f554a14202d0b5971fefd8",
-  measurementId: "G-172Q4NSCXF"
+ apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
+ authDomain: "gaonsaathi-25931.firebaseapp.com",
+ projectId: "gaonsaathi-25931",
+ storageBucket: "gaonsaathi-25931.firebasestorage.app",
+ messagingSenderId: "718935725321",
+ appId: "1:718935725321:web:f554a14202d0b5971fefd8",
+ measurementId: "G-172Q4NSCXF"
 };
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
 
-const cards = document.querySelectorAll(".service");
-const service = document.getElementById("service");
-const form = document.getElementById("bookingForm");
-const submitBtn = document.getElementById("submitBtn");
-const message = document.getElementById("message");
+const ADMIN_UIDS = [
+ "D8IoSu2a5RW9zgcPi7nA5eZk8JF3",
+ "ZLRpQFpSiAWnHmt8JByrl5pe3aK2"
+];
 
-cards.forEach(card => {
-  card.addEventListener("click", () => {
-    cards.forEach(c => c.classList.remove("active"));
-    card.classList.add("active");
+let mode = "customer";
+let isSignup = true;
 
-    service.value = card.dataset.service;
+window.setMode = function(selected) {
+ mode = selected;
 
-    form.scrollIntoView({behavior:"smooth"});
-  });
+ document.getElementById("customerTab").classList.toggle("active", mode === "customer");
+ document.getElementById("adminTab").classList.toggle("active", mode === "admin");
+
+ document.getElementById("signupArea").classList.add("hidden");
+ document.getElementById("loginArea").classList.remove("hidden");
+
+ document.getElementById("loginHint").textContent =
+ mode === "admin" ? "Admin account se login karein." : "Customer account se login karein.";
+
+ document.getElementById("message").textContent = "";
+};
+
+window.setLoginMode = function() {
+ isSignup = false;
+ document.getElementById("signupArea").classList.add("hidden");
+ document.getElementById("loginArea").classList.remove("hidden");
+};
+
+window.setSignupMode = function() {
+ if(mode === "admin") {
+   document.getElementById("message").textContent = "Admin account pehle se bana hua hai. Login karein.";
+   return;
+ }
+ isSignup = true;
+ document.getElementById("loginArea").classList.add("hidden");
+ document.getElementById("signupArea").classList.remove("hidden");
+};
+
+window.signup = async function() {
+ const name = document.getElementById("signupName").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!name || !email || !password) {
+   document.getElementById("message").textContent = "Sabhi details bharein.";
+   return;
+ }
+
+ try {
+   await createUserWithEmailAndPassword(auth, email, password);
+   document.getElementById("message").textContent = "Account ban gaya!";
+ } catch(error) {
+   document.getElementById("message").textContent = error.message;
+ }
+};
+
+window.login = async function() {
+ const email = document.getElementById("loginEmail").value.trim();
+ const password = document.getElementById("loginPassword").value;
+
+ if(!email || !password) {
+   document.getElementById("message").textContent = "Gmail aur password bharein.";
+   return;
+ }
+
+ try {
+   const result = await signInWithEmailAndPassword(auth, email, password);
+   const user = result.user;
+   const admin = ADMIN_UIDS.includes(user.uid);
+
+   if(mode === "admin" && !admin) {
+     await signOut(auth);
+     document.getElementById("message").textContent = "Ye Admin account nahi hai.";
+     return;
+   }
+
+   if(mode === "customer" && admin) {
+     window.location.href = "dashboard.html";
+   }
+
+ } catch(error) {
+   document.getElementById("message").textContent = error.message;
+ }
+};
+
+window.logout = async function() {
+ await signOut(auth);
+};
+
+onAuthStateChanged(auth, user => {
+ document.getElementById("loginBox").classList.toggle("hidden", !!user);
+ document.getElementById("customerArea").classList.add("hidden");
+ document.getElementById("adminArea").classList.add("hidden");
+
+ if(!user) {
+   document.getElementById("loginBox").classList.remove("hidden");
+   return;
+ }
+
+ if(ADMIN_UIDS.includes(user.uid)) {
+   document.getElementById("adminArea").classList.remove("hidden");
+   document.getElementById("adminEmail").textContent = user.email;
+ } else {
+   document.getElementById("customerArea").classList.remove("hidden");
+   document.getElementById("customerEmail").textContent = "Logged in: " + user.email;
+ }
 });
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+document.getElementById("bookingForm").addEventListener("submit", async function(e) {
+ e.preventDefault();
 
-  if (!form.reportValidity()) return;
+ const user = auth.currentUser;
+ if(!user) {
+   alert("Pehle login karein.");
+   return;
+ }
 
-  const ADMIN_NUMBER = "919709008290";
+ const phone = document.getElementById("phone").value.trim();
 
-  const booking = {
-    service: service.value,
-    name: document.getElementById("name").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
-    village: document.getElementById("village").value.trim(),
-    details: document.getElementById("details").value.trim(),
-    status: "Pending",
-    createdAt: serverTimestamp()
-  };
+ if(!/^[0-9]{10}$/.test(phone)) {
+   alert("Sahi 10 digit mobile number dalein.");
+   return;
+ }
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Booking Save Ho Rahi Hai...";
-  message.textContent = "Please wait...";
+ const booking = {
+   service: document.getElementById("service").value,
+   name: document.getElementById("name").value.trim(),
+   phone: phone,
+   village: document.getElementById("village").value.trim(),
+   details: document.getElementById("details").value.trim(),
+   status: "Pending",
+   userId: user.uid,
+   createdAt: serverTimestamp()
+ };
 
-  // WhatsApp window pehle open karte hain,
-  // taaki browser popup ko block na kare.
-  const whatsappWindow = window.open("about:blank", "_blank");
+ const btn = document.getElementById("bookBtn");
+ btn.disabled = true;
+ btn.textContent = "Submitting...";
 
-  try {
-    await addDoc(collection(db, "bookings"), booking);
+ try {
+   await addDoc(collection(db, "bookings"), booking);
 
-    const msg =
-      "🌾 GAONSAATHI NEW BOOKING\n\n" +
-      "Service: " + booking.service + "\n" +
-      "Name: " + booking.name + "\n" +
-      "Mobile: " + booking.phone + "\n" +
-      "Location: " + booking.village + "\n" +
-      "Work: " + booking.details;
+   const msg = `GAONSAATHI Booking\nService: ${booking.service}\nName: ${booking.name}\nPhone: ${booking.phone}\nLocation: ${booking.village}\nDetails: ${booking.details}`;
 
-    if (whatsappWindow) {
-      whatsappWindow.location.href =
-        "https://wa.me/" + ADMIN_NUMBER +
-        "?text=" + encodeURIComponent(msg);
-    } else {
-      window.location.href =
-        "https://wa.me/" + ADMIN_NUMBER +
-        "?text=" + encodeURIComponent(msg);
-    }
+   alert("Booking successfully submit ho gayi!");
 
-    message.textContent =
-      "✅ Booking Firebase mein save ho gayi hai!";
+   document.getElementById("bookingForm").reset();
+   document.getElementById("village").value = "Pokhraira, Samastipur";
 
-    form.reset();
-    document.getElementById("village").value =
-      "Pokhraira, Samastipur";
+   window.open("https://wa.me/919709008290?text=" + encodeURIComponent(msg), "_blank");
 
-    cards.forEach(c => c.classList.remove("active"));
+ } catch(error) {
+   alert("Booking error: " + error.message);
+ }
 
-  } catch (error) {
-    console.error("Booking Error:", error);
-
-    if (whatsappWindow) whatsappWindow.close();
-
-    message.textContent =
-      "❌ Booking save nahi hui. Internet ya Firebase Rules check karein. Error: " +
-      error.message;
-
-    submitBtn.disabled = false;
-    submitBtn.textContent = "WhatsApp par Booking Karein";
-  }
+ btn.disabled = false;
+ btn.textContent = "Submit Booking";
 });
+
 </script>
-
 </body>
 </html>
