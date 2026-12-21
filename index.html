@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GAONSAATHI - Apna Gaon Apni Service</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f8f1;color:#222}
@@ -24,9 +23,11 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid
 .hidden{display:none}
 .small{font-size:13px;color:#666}
 .service{display:inline-block;background:#e8f5e9;padding:10px;border-radius:8px;margin:4px}
+.booking-item{border:1px solid #ddd;padding:14px;border-radius:10px;margin-top:12px}
+.booking-item p{margin:7px 0;overflow-wrap:anywhere}
+.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#eee;font-size:13px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -53,10 +54,10 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid
 <input id="email" type="email" placeholder="example@gmail.com">
 
 <label>Password</label>
-<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+<input id="password" type="password" placeholder="Minimum 6 characters">
 
-<button class="full" id="signupBtn" onclick="signup()">Create Customer Account</button>
-<p class="small">Pehle se account hai? Login button use karein.</p>
+<button class="full" onclick="signup()">Create Customer Account</button>
+<p class="small">Pehle se account hai?</p>
 <button class="full" onclick="setLoginMode()">Already have an account? Login</button>
 </div>
 
@@ -68,7 +69,6 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid
 <input id="loginPassword" type="password" placeholder="Password">
 
 <button class="full" onclick="login()">Login</button>
-
 <p class="small" id="loginHint">Customer account se login karein.</p>
 <button class="full" onclick="setSignupMode()">Create New Customer Account</button>
 </div>
@@ -77,9 +77,23 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid
 </div>
 
 <div class="card hidden" id="customerArea">
+
 <h3>Welcome to GAONSAATHI 🎉</h3>
 <p id="customerEmail"></p>
 <button onclick="logout()">Logout</button>
+
+<div class="card" id="profileCard">
+<h3>👤 My Profile</h3>
+<p><b>Name:</b> <span id="profileName">Loading...</span></p>
+<p><b>Email:</b> <span id="profileEmail">Loading...</span></p>
+<p><b>Account:</b> Customer</p>
+</div>
+
+<div class="card" id="historyCard">
+<h3>📋 My Booking History</h3>
+<button onclick="loadMyBookings()">Refresh Bookings</button>
+<div id="myBookings">Loading bookings...</div>
+</div>
 
 <hr>
 
@@ -122,7 +136,6 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid
 <div class="card hidden" id="adminArea">
 <h3>Admin Login Successful ✅</h3>
 <p id="adminEmail"></p>
-<p>Admin Panel par jaane ke liye:</p>
 <a href="dashboard.html"><button class="full">Open Admin Dashboard</button></a>
 <br><br>
 <a href="providers.html"><button class="full">Provider Management</button></a>
@@ -141,14 +154,18 @@ import {
  createUserWithEmailAndPassword,
  signInWithEmailAndPassword,
  signOut,
- onAuthStateChanged
+ onAuthStateChanged,
+ updateProfile
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
  getFirestore,
  collection,
  addDoc,
- serverTimestamp
+ serverTimestamp,
+ getDocs,
+ query,
+ where
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -171,7 +188,6 @@ const ADMIN_UIDS = [
 ];
 
 let mode = "customer";
-let isSignup = true;
 
 window.setMode = function(selected) {
  mode = selected;
@@ -189,17 +205,15 @@ window.setMode = function(selected) {
 };
 
 window.setLoginMode = function() {
- isSignup = false;
  document.getElementById("signupArea").classList.add("hidden");
  document.getElementById("loginArea").classList.remove("hidden");
 };
 
 window.setSignupMode = function() {
  if(mode === "admin") {
-   document.getElementById("message").textContent = "Admin account pehle se bana hua hai. Login karein.";
+   document.getElementById("message").textContent = "Admin account se login karein.";
    return;
  }
- isSignup = true;
  document.getElementById("loginArea").classList.add("hidden");
  document.getElementById("signupArea").classList.remove("hidden");
 };
@@ -215,7 +229,8 @@ window.signup = async function() {
  }
 
  try {
-   await createUserWithEmailAndPassword(auth, email, password);
+   const result = await createUserWithEmailAndPassword(auth,email,password);
+   await updateProfile(result.user,{displayName:name});
    document.getElementById("message").textContent = "Account ban gaya!";
  } catch(error) {
    document.getElementById("message").textContent = error.message;
@@ -232,9 +247,8 @@ window.login = async function() {
  }
 
  try {
-   const result = await signInWithEmailAndPassword(auth, email, password);
-   const user = result.user;
-   const admin = ADMIN_UIDS.includes(user.uid);
+   const result = await signInWithEmailAndPassword(auth,email,password);
+   const admin = ADMIN_UIDS.includes(result.user.uid);
 
    if(mode === "admin" && !admin) {
      await signOut(auth);
@@ -242,7 +256,7 @@ window.login = async function() {
      return;
    }
 
-   if(mode === "customer" && admin) {
+   if(admin) {
      window.location.href = "dashboard.html";
    }
 
@@ -255,8 +269,9 @@ window.logout = async function() {
  await signOut(auth);
 };
 
-onAuthStateChanged(auth, user => {
- document.getElementById("loginBox").classList.toggle("hidden", !!user);
+onAuthStateChanged(auth, async user => {
+
+ document.getElementById("loginBox").classList.toggle("hidden",!!user);
  document.getElementById("customerArea").classList.add("hidden");
  document.getElementById("adminArea").classList.add("hidden");
 
@@ -271,10 +286,94 @@ onAuthStateChanged(auth, user => {
  } else {
    document.getElementById("customerArea").classList.remove("hidden");
    document.getElementById("customerEmail").textContent = "Logged in: " + user.email;
+
+   document.getElementById("profileName").textContent =
+     user.displayName || "Name not available";
+
+   document.getElementById("profileEmail").textContent = user.email || "";
+
+   if(user.displayName) {
+     document.getElementById("name").value = user.displayName;
+   }
+
+   await loadMyBookings();
  }
 });
 
-document.getElementById("bookingForm").addEventListener("submit", async function(e) {
+window.loadMyBookings = async function() {
+ const user = auth.currentUser;
+ const area = document.getElementById("myBookings");
+
+ if(!user || ADMIN_UIDS.includes(user.uid)) return;
+
+ area.textContent = "Loading bookings...";
+
+ try {
+   const q = query(
+     collection(db,"bookings"),
+     where("userId","==",user.uid)
+   );
+
+   const snapshot = await getDocs(q);
+   area.replaceChildren();
+
+   if(snapshot.empty) {
+     area.textContent = "Abhi tak koi booking nahi hai.";
+     return;
+   }
+
+   const bookings = [];
+
+   snapshot.forEach(docSnap => {
+     bookings.push({id:docSnap.id,...docSnap.data()});
+   });
+
+   bookings.sort((a,b) => {
+     const dateA = a.createdAt?.toMillis?.() || 0;
+     const dateB = b.createdAt?.toMillis?.() || 0;
+     return dateB-dateA;
+   });
+
+   bookings.forEach(booking => {
+     const card = document.createElement("div");
+     card.className = "booking-item";
+
+     const addLine = (label,value) => {
+       const p = document.createElement("p");
+       const strong = document.createElement("b");
+       strong.textContent = label + ": ";
+       p.append(strong,document.createTextNode(value || "-"));
+       card.appendChild(p);
+     };
+
+     addLine("Booking ID",booking.id);
+     addLine("Service",booking.service);
+     addLine("Name",booking.name);
+     addLine("Location",booking.village);
+     addLine("Details",booking.details);
+
+     let dateText = "Date unavailable";
+     if(booking.createdAt?.toDate) {
+       dateText = booking.createdAt.toDate().toLocaleString("en-IN");
+     }
+     addLine("Booking Date",dateText);
+
+     const status = document.createElement("p");
+     const badge = document.createElement("span");
+     badge.className = "status";
+     badge.textContent = booking.status || "Pending";
+     status.append("Status: ",badge);
+     card.appendChild(status);
+
+     area.appendChild(card);
+   });
+
+ } catch(error) {
+   area.textContent = "Booking History Error: " + error.message;
+ }
+};
+
+document.getElementById("bookingForm").addEventListener("submit",async function(e) {
  e.preventDefault();
 
  const user = auth.currentUser;
@@ -291,14 +390,14 @@ document.getElementById("bookingForm").addEventListener("submit", async function
  }
 
  const booking = {
-   service: document.getElementById("service").value,
-   name: document.getElementById("name").value.trim(),
-   phone: phone,
-   village: document.getElementById("village").value.trim(),
-   details: document.getElementById("details").value.trim(),
-   status: "Pending",
-   userId: user.uid,
-   createdAt: serverTimestamp()
+   service:document.getElementById("service").value,
+   name:document.getElementById("name").value.trim(),
+   phone:phone,
+   village:document.getElementById("village").value.trim(),
+   details:document.getElementById("details").value.trim(),
+   status:"Pending",
+   userId:user.uid,
+   createdAt:serverTimestamp()
  };
 
  const btn = document.getElementById("bookBtn");
@@ -306,7 +405,7 @@ document.getElementById("bookingForm").addEventListener("submit", async function
  btn.textContent = "Submitting...";
 
  try {
-   await addDoc(collection(db, "bookings"), booking);
+   await addDoc(collection(db,"bookings"),booking);
 
    const msg = `GAONSAATHI Booking\nService: ${booking.service}\nName: ${booking.name}\nPhone: ${booking.phone}\nLocation: ${booking.village}\nDetails: ${booking.details}`;
 
@@ -315,7 +414,9 @@ document.getElementById("bookingForm").addEventListener("submit", async function
    document.getElementById("bookingForm").reset();
    document.getElementById("village").value = "Pokhraira, Samastipur";
 
-   window.open("https://wa.me/919709008290?text=" + encodeURIComponent(msg), "_blank");
+   await loadMyBookings();
+
+   window.open("https://wa.me/919709008290?text=" + encodeURIComponent(msg),"_blank");
 
  } catch(error) {
    alert("Booking error: " + error.message);
