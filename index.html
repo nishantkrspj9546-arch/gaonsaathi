@@ -8,162 +8,204 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f8f1;color:#222}
-header{background:#176b35;color:white;padding:20px;text-align:center}
-header h2{margin:0 0 6px}
-.container{max-width:600px;margin:20px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 10px #0001}
-h3{color:#176b35;margin-top:0}
-button{background:#198754;color:white;border:0;padding:12px 16px;border-radius:8px;cursor:pointer;font-size:15px}
-button:disabled{opacity:.6;cursor:not-allowed}
-input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccc;border-radius:8px;font-size:15px}
-.tabs{display:flex;gap:8px;margin-bottom:15px}
-.tabs button{flex:1;background:#ddd;color:#222}
-.tabs button.active{background:#176b35;color:white}
-.full{width:100%}
-.hidden{display:none}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f8f1;
+ color:#222;
+}
+header{
+ background:#176b35;
+ color:white;
+ padding:18px 12px;
+ text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:14px}
+.container{
+ max-width:650px;
+ margin:18px auto;
+ padding:12px;
+}
+.card{
+ background:white;
+ padding:18px;
+ margin-bottom:15px;
+ border-radius:12px;
+ box-shadow:0 2px 9px #00000012;
+}
+h2{color:#176b35;margin-top:0}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #ccc;
+ border-radius:7px;
+ font-size:15px;
+}
+textarea{min-height:85px}
+button{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:7px;
+ background:#176b35;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ margin-top:8px;
+ cursor:pointer;
+}
+button.secondary{background:#555}
+button.danger{background:#c62828}
+button:disabled{opacity:.6}
+.tabs{display:flex;gap:8px}
+.tabs button{font-size:14px}
+.service-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+.service{
+ background:#e8f5e9;
+ padding:15px;
+ border-radius:9px;
+ text-align:center;
+ font-weight:bold;
+}
+.booking{
+ border:1px solid #ddd;
+ border-radius:9px;
+ padding:13px;
+ margin:12px 0;
+ overflow-wrap:anywhere;
+}
+.status{
+ display:inline-block;
+ padding:5px 9px;
+ background:#fff3cd;
+ border-radius:5px;
+ font-size:13px;
+}
 .small{font-size:13px;color:#666}
-.service{display:inline-block;background:#e8f5e9;padding:10px;border-radius:8px;margin:4px}
-.booking-item{border:1px solid #ddd;padding:14px;border-radius:10px;margin-top:12px}
-.booking-item p{margin:7px 0;overflow-wrap:anywhere}
-.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#eee;font-size:13px}
-.cancel-btn{background:#dc3545;width:100%;margin-top:10px}
+.hidden{display:none}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#777;
+ font-size:13px;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h2>🌾 GAONSAATHI</h2>
-<p>Apna Gaon, Apni Service</p>
-<small>Pokhraira, Samastipur, Bihar</small>
+ <h1>🌾 GAONSAATHI</h1>
+ <p>Apna Gaon, Apni Service</p>
+ <p>📍 Pokhraira, Samastipur, Bihar</p>
 </header>
 
 <div class="container">
 
-<div class="card" id="loginBox">
-<h3>GAONSAATHI Login</h3>
+<!-- LOGIN SECTION -->
+<div class="card" id="loginSection">
+ <h2>Welcome to GAONSAATHI</h2>
 
-<div class="tabs">
-<button id="customerTab" class="active" onclick="setMode('customer')">Customer</button>
-<button id="adminTab" onclick="setMode('admin')">Admin</button>
+ <div class="tabs">
+  <button type="button" onclick="showLogin('customer')">Customer Login</button>
+  <button type="button" onclick="showLogin('admin')">Admin Login</button>
+ </div>
+
+ <div id="customerLogin">
+  <h3>Customer Account</h3>
+
+  <input id="customerName" placeholder="Aapka naam (Signup ke liye)">
+  <input id="customerEmail" type="email" placeholder="Email ID">
+  <input id="customerPassword" type="password" placeholder="Password">
+
+  <button onclick="customerSignup()">Create Account</button>
+  <button onclick="customerLoginNow()">Login</button>
+ </div>
+
+ <div id="adminLogin" class="hidden">
+  <h3>Admin Login</h3>
+  <input id="adminEmail" type="email" placeholder="Admin Email">
+  <input id="adminPassword" type="password" placeholder="Admin Password">
+  <button onclick="adminLoginNow()">Admin Login</button>
+ </div>
+
+ <p class="small">Apne account ka password kisi ke saath share na karein.</p>
+ <p id="loginMessage"></p>
 </div>
 
-<div id="signupArea">
-<label>Customer Name</label>
-<input id="signupName" placeholder="Apna naam">
+<!-- CUSTOMER AREA -->
+<div id="customerArea" class="hidden">
 
-<label>Gmail ID</label>
-<input id="email" type="email" placeholder="example@gmail.com">
+ <div class="card">
+  <h2 id="welcomeText">Welcome</h2>
+  <p id="profileEmail"></p>
+  <p class="small">Aapka account GAONSAATHI se connected hai.</p>
+  <button class="secondary" onclick="logout()">Logout</button>
+ </div>
 
-<label>Password</label>
-<input id="password" type="password" placeholder="Minimum 6 characters">
+ <div class="card">
+  <h2>Available Services</h2>
+  <div class="service-grid">
+   <div class="service">🚜 Kisan Seva</div>
+   <div class="service">🚗 Transport</div>
+   <div class="service">🔧 Repair</div>
+   <div class="service">🏠 Home Service</div>
+  </div>
+ </div>
 
-<button class="full" onclick="signup()">Create Customer Account</button>
+ <div class="card">
+  <h2>Book a Service</h2>
 
-<p class="small">Pehle se account hai?</p>
-<button class="full" onclick="setLoginMode()">Already have an account? Login</button>
-</div>
+  <form id="bookingForm">
+   <select id="service" required>
+    <option value="">Select Service</option>
+    <option>Kisan Seva</option>
+    <option>Transport</option>
+    <option>Repair</option>
+    <option>Home Service</option>
+   </select>
 
-<div id="loginArea" class="hidden">
-<label>Gmail ID</label>
-<input id="loginEmail" type="email" placeholder="example@gmail.com">
+   <input id="name" placeholder="Aapka naam" required>
+   <input id="phone" type="tel" maxlength="10"
+    placeholder="10 digit mobile number" required>
 
-<label>Password</label>
-<input id="loginPassword" type="password" placeholder="Password">
+   <input id="village" value="Pokhraira, Samastipur"
+    placeholder="Village / Location" required>
 
-<button class="full" onclick="login()">Login</button>
+   <textarea id="details"
+    placeholder="Aapko kaunsi service chahiye? Details likhein"
+    required></textarea>
 
-<p class="small" id="loginHint">Customer account se login karein.</p>
-<button class="full" onclick="setSignupMode()">Create New Customer Account</button>
-</div>
+   <button id="bookingButton" type="submit">Submit Booking</button>
+  </form>
 
-<p id="message"></p>
-</div>
+  <p id="bookingMessage"></p>
+ </div>
 
-<div class="card hidden" id="customerArea">
+ <div class="card">
+  <h2>My Booking History</h2>
+  <button class="secondary" onclick="loadMyBookings()">Refresh Bookings</button>
+  <div id="myBookings">Loading...</div>
+ </div>
 
-<h3>Welcome to GAONSAATHI 🎉</h3>
-<p id="customerEmail"></p>
-<button onclick="logout()">Logout</button>
-
-<div class="card" id="profileCard">
-<h3>👤 My Profile</h3>
-<p><b>Name:</b> <span id="profileName">Loading...</span></p>
-<p><b>Email:</b> <span id="profileEmail">Loading...</span></p>
-<p><b>Account:</b> Customer</p>
-</div>
-
-<div class="card" id="historyCard">
-<h3>📋 My Booking History</h3>
-<button onclick="loadMyBookings()">Refresh Bookings</button>
-<div id="myBookings">Loading bookings...</div>
-</div>
-
-<hr>
-
-<h3>Available Services</h3>
-<div class="service">🚜 Kisan Seva</div>
-<div class="service">🚗 Transport</div>
-<div class="service">🔧 Repair</div>
-<div class="service">🏠 Home Service</div>
-
-<hr>
-
-<h3>Book Your Service</h3>
-
-<form id="bookingForm">
-
-<label>Service Select Karein</label>
-<select id="service" required>
-<option value="">Select Service</option>
-<option>Kisan Seva</option>
-<option>Transport</option>
-<option>Repair</option>
-<option>Home Service</option>
-</select>
-
-<label>Aapka Naam</label>
-<input id="name" required placeholder="Customer name">
-
-<label>Mobile Number</label>
-<input id="phone" type="tel" maxlength="10" required placeholder="10 digit mobile number">
-
-<label>Village / Location</label>
-<input id="village" required value="Pokhraira, Samastipur">
-
-<label>Service Details</label>
-<textarea id="details" rows="4" required placeholder="Aapko kis service ki zarurat hai?"></textarea>
-
-<button class="full" type="submit" id="bookBtn">Submit Booking</button>
-
-</form>
-</div>
-
-<div class="card hidden" id="adminArea">
-<h3>Admin Login Successful ✅</h3>
-<p id="adminEmail"></p>
-
-<a href="dashboard.html">
-<button class="full">Open Admin Dashboard</button>
-</a>
-
-<br><br>
-
-<a href="providers.html">
-<button class="full">Provider Management</button>
-</a>
-
-<br><br>
-
-<button onclick="logout()">Logout</button>
 </div>
 
 </div>
+
+<footer>
+ GAONSAATHI © 2026 | Apna Gaon, Apni Service
+</footer>
 
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { initializeApp }
+ from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
  getAuth,
@@ -178,10 +220,11 @@ import {
  getFirestore,
  collection,
  addDoc,
- serverTimestamp,
  getDocs,
  query,
  where,
+ orderBy,
+ serverTimestamp,
  updateDoc,
  doc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -205,309 +248,442 @@ const ADMIN_UIDS = [
  "ZLRpQFpSiAWnHmt8JByrl5pe3aK2"
 ];
 
-let mode = "customer";
+const ADMIN_NUMBER = "919709008290";
 
-window.setMode = function(selected) {
- mode = selected;
+let currentMode = "customer";
+let currentUser = null;
 
- document.getElementById("customerTab").classList.toggle("active",mode==="customer");
- document.getElementById("adminTab").classList.toggle("active",mode==="admin");
+/* LOGIN TABS */
 
- document.getElementById("signupArea").classList.add("hidden");
- document.getElementById("loginArea").classList.remove("hidden");
+window.showLogin = function(mode){
+ currentMode = mode;
 
- document.getElementById("loginHint").textContent =
- mode==="admin" ? "Admin account se login karein." : "Customer account se login karein.";
+ document.getElementById("customerLogin").classList.toggle(
+  "hidden", mode !== "customer"
+ );
 
- document.getElementById("message").textContent = "";
+ document.getElementById("adminLogin").classList.toggle(
+  "hidden", mode !== "admin"
+ );
+
+ document.getElementById("loginMessage").textContent = "";
 };
 
-window.setLoginMode = function() {
- document.getElementById("signupArea").classList.add("hidden");
- document.getElementById("loginArea").classList.remove("hidden");
-};
+/* CUSTOMER SIGNUP */
 
-window.setSignupMode = function() {
- if(mode==="admin") {
-  document.getElementById("message").textContent="Admin account se login karein.";
+window.customerSignup = async function(){
+ const name = document.getElementById("customerName").value.trim();
+ const email = document.getElementById("customerEmail").value.trim();
+ const password = document.getElementById("customerPassword").value;
+
+ if(!name || !email || !password){
+  alert("Naam, email aur password bharein.");
   return;
  }
 
- document.getElementById("loginArea").classList.add("hidden");
- document.getElementById("signupArea").classList.remove("hidden");
-};
+ try{
+  const result = await createUserWithEmailAndPassword(
+   auth,email,password
+  );
 
-window.signup = async function() {
+  await updateProfile(result.user,{
+   displayName:name
+  });
 
- const name=document.getElementById("signupName").value.trim();
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(!name || !email || !password) {
-  document.getElementById("message").textContent="Sabhi details bharein.";
-  return;
- }
-
- if(password.length<6) {
-  document.getElementById("message").textContent="Password kam se kam 6 characters ka hona chahiye.";
-  return;
- }
-
- try {
-  const result=await createUserWithEmailAndPassword(auth,email,password);
-  await updateProfile(result.user,{displayName:name});
-
-  document.getElementById("message").textContent="Account ban gaya!";
-
- } catch(error) {
-  document.getElementById("message").textContent=error.message;
+  alert("Account successfully create ho gaya!");
+ }catch(error){
+  alert(error.message);
  }
 };
 
-window.login = async function() {
+/* CUSTOMER LOGIN */
 
- const email=document.getElementById("loginEmail").value.trim();
- const password=document.getElementById("loginPassword").value;
+window.customerLoginNow = async function(){
+ const email = document.getElementById("customerEmail").value.trim();
+ const password = document.getElementById("customerPassword").value;
 
- if(!email || !password) {
-  document.getElementById("message").textContent="Gmail aur password bharein.";
-  return;
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  alert(error.message);
  }
+};
 
- try {
-  const result=await signInWithEmailAndPassword(auth,email,password);
-  const admin=ADMIN_UIDS.includes(result.user.uid);
+/* ADMIN LOGIN */
 
-  if(mode==="admin" && !admin) {
+window.adminLoginNow = async function(){
+ const email = document.getElementById("adminEmail").value.trim();
+ const password = document.getElementById("adminPassword").value;
+
+ try{
+  const result = await signInWithEmailAndPassword(
+   auth,email,password
+  );
+
+  if(!ADMIN_UIDS.includes(result.user.uid)){
    await signOut(auth);
-   document.getElementById("message").textContent="Ye Admin account nahi hai.";
+   alert("Aap Admin nahi hain.");
    return;
   }
 
-  if(admin) {
-   window.location.href="dashboard.html";
-  }
+  window.location.href = "dashboard.html";
 
- } catch(error) {
-  document.getElementById("message").textContent=error.message;
+ }catch(error){
+  alert(error.message);
  }
 };
 
-window.logout = async function() {
- await signOut(auth);
-};
+/* 10 MINUTE AUTO LOGOUT SECURITY */
 
-onAuthStateChanged(auth,async user=>{
+const IDLE_LIMIT = 10 * 60 * 1000;
+let idleTimer = null;
+let currentSessionUid = null;
+let lastActivity = 0;
 
- document.getElementById("loginBox").classList.toggle("hidden",!!user);
- document.getElementById("customerArea").classList.add("hidden");
- document.getElementById("adminArea").classList.add("hidden");
+function activityKey(uid){
+ return "gaonsaathi_last_activity_" + uid;
+}
 
- if(!user) {
-  document.getElementById("loginBox").classList.remove("hidden");
+function scheduleAutoLogout(){
+ if(!currentSessionUid) return;
+
+ clearTimeout(idleTimer);
+
+ const elapsed = Date.now() - lastActivity;
+ const remaining = IDLE_LIMIT - elapsed;
+
+ if(remaining <= 0){
+  autoLogout();
   return;
  }
 
- if(ADMIN_UIDS.includes(user.uid)) {
-  document.getElementById("adminArea").classList.remove("hidden");
-  document.getElementById("adminEmail").textContent=user.email;
- } else {
+ idleTimer = setTimeout(autoLogout,remaining);
+}
 
-  document.getElementById("customerArea").classList.remove("hidden");
-  document.getElementById("customerEmail").textContent="Logged in: "+user.email;
+function recordActivity(){
+ if(!currentSessionUid) return;
 
-  document.getElementById("profileName").textContent=user.displayName || "Name not available";
-  document.getElementById("profileEmail").textContent=user.email || "";
+ const now = Date.now();
 
-  if(user.displayName) {
-   document.getElementById("name").value=user.displayName;
-  }
+ if(now - lastActivity < 5000){
+  scheduleAutoLogout();
+  return;
+ }
 
-  await loadMyBookings();
+ lastActivity = now;
+
+ localStorage.setItem(
+  activityKey(currentSessionUid),
+  String(lastActivity)
+ );
+
+ scheduleAutoLogout();
+}
+
+async function autoLogout(){
+ clearTimeout(idleTimer);
+
+ if(!currentSessionUid) return;
+
+ currentSessionUid = null;
+
+ alert("Security: 10 minutes inactivity ke karan aap logout ho gaye hain.");
+
+ await signOut(auth);
+}
+
+function startIdleSecurity(user){
+ clearTimeout(idleTimer);
+
+ currentSessionUid = user.uid;
+
+ const savedTime = Number(
+  localStorage.getItem(activityKey(user.uid))
+ );
+
+ lastActivity = savedTime || Date.now();
+
+ if(Date.now() - lastActivity >= IDLE_LIMIT){
+  autoLogout();
+  return;
+ }
+
+ scheduleAutoLogout();
+}
+
+function stopIdleSecurity(){
+ clearTimeout(idleTimer);
+ currentSessionUid = null;
+}
+
+[
+ "click",
+ "keydown",
+ "scroll",
+ "touchstart",
+ "mousemove"
+].forEach(eventName => {
+ document.addEventListener(eventName,recordActivity,{
+  passive:true
+ });
+});
+
+window.addEventListener("storage",event=>{
+ if(
+  currentSessionUid &&
+  event.key === activityKey(currentSessionUid)
+ ){
+  lastActivity = Number(event.newValue) || Date.now();
+  scheduleAutoLogout();
  }
 });
 
-window.loadMyBookings = async function() {
+/* AUTH STATE */
 
- const user=auth.currentUser;
- const area=document.getElementById("myBookings");
+onAuthStateChanged(auth,async user=>{
 
- if(!user || ADMIN_UIDS.includes(user.uid)) return;
+ currentUser = user;
 
- area.textContent="Loading bookings...";
+ if(!user){
+  stopIdleSecurity();
 
- try {
-
-  const q=query(
-   collection(db,"bookings"),
-   where("userId","==",user.uid)
-  );
-
-  const snapshot=await getDocs(q);
-  area.replaceChildren();
-
-  if(snapshot.empty) {
-   area.textContent="Abhi tak koi booking nahi hai.";
-   return;
-  }
-
-  const bookings=[];
-
-  snapshot.forEach(docSnap=>{
-   bookings.push({id:docSnap.id,...docSnap.data()});
-  });
-
-  bookings.sort((a,b)=>{
-   const dateA=a.createdAt?.toMillis?.() || 0;
-   const dateB=b.createdAt?.toMillis?.() || 0;
-   return dateB-dateA;
-  });
-
-  bookings.forEach(booking=>{
-
-   const card=document.createElement("div");
-   card.className="booking-item";
-
-   const addLine=(label,value)=>{
-    const p=document.createElement("p");
-    const strong=document.createElement("b");
-    strong.textContent=label+": ";
-    p.append(strong,document.createTextNode(value || "-"));
-    card.appendChild(p);
-   };
-
-   addLine("Booking ID",booking.id);
-   addLine("Service",booking.service);
-   addLine("Name",booking.name);
-   addLine("Location",booking.village);
-   addLine("Details",booking.details);
-
-   let dateText="Date unavailable";
-
-   if(booking.createdAt?.toDate) {
-    dateText=booking.createdAt.toDate().toLocaleString("en-IN");
-   }
-
-   addLine("Booking Date",dateText);
-
-   const status=document.createElement("p");
-   const badge=document.createElement("span");
-
-   badge.className="status";
-   badge.textContent=booking.status || "Pending";
-
-   status.append("Status: ",badge);
-   card.appendChild(status);
-
-   if(booking.status==="Pending") {
-    const cancelBtn=document.createElement("button");
-    cancelBtn.textContent="Cancel Booking";
-    cancelBtn.className="cancel-btn";
-    cancelBtn.onclick=()=>cancelBooking(booking.id,cancelBtn);
-    card.appendChild(cancelBtn);
-   }
-
-   area.appendChild(card);
-  });
-
- } catch(error) {
-  area.textContent="Booking History Error: "+error.message;
+  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("customerArea").classList.add("hidden");
+  return;
  }
+
+ startIdleSecurity(user);
+
+ if(ADMIN_UIDS.includes(user.uid)){
+  window.location.href = "dashboard.html";
+  return;
+ }
+
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("customerArea").classList.remove("hidden");
+
+ document.getElementById("welcomeText").textContent =
+  "Welcome, " + (user.displayName || "Customer");
+
+ document.getElementById("profileEmail").textContent =
+  "Email: " + user.email;
+
+ document.getElementById("name").value =
+  user.displayName || "";
+
+ await loadMyBookings();
+
+});
+
+/* LOGOUT */
+
+window.logout = async function(){
+ stopIdleSecurity();
+ await signOut(auth);
 };
 
-window.cancelBooking = async function(bookingId,button) {
+/* CREATE BOOKING */
 
- const user=auth.currentUser;
+document.getElementById("bookingForm").addEventListener(
+ "submit",async function(event){
 
- if(!user) {
+ event.preventDefault();
+
+ if(!auth.currentUser){
   alert("Pehle login karein.");
   return;
  }
 
- const confirmCancel=confirm(
-  "Kya aap sach mein ye booking cancel karna chahte hain?"
- );
+ const service = document.getElementById("service").value;
+ const name = document.getElementById("name").value.trim();
+ const phone = document.getElementById("phone").value.trim();
+ const village = document.getElementById("village").value.trim();
+ const details = document.getElementById("details").value.trim();
 
- if(!confirmCancel) return;
-
- button.disabled=true;
- button.textContent="Cancelling...";
-
- try {
-
-  await updateDoc(doc(db,"bookings",bookingId),{
-   status:"Cancelled"
-  });
-
-  alert("Booking successfully cancel ho gayi!");
-
-  await loadMyBookings();
-
- } catch(error) {
-
-  alert("Cancel Error: "+error.message);
-
-  button.disabled=false;
-  button.textContent="Cancel Booking";
- }
-};
-
-document.getElementById("bookingForm").addEventListener("submit",async function(e){
-
- e.preventDefault();
-
- const user=auth.currentUser;
-
- if(!user) {
-  alert("Pehle login karein.");
-  return;
- }
-
- const phone=document.getElementById("phone").value.trim();
-
- if(!/^[0-9]{10}$/.test(phone)) {
+ if(!/^[0-9]{10}$/.test(phone)){
   alert("Sahi 10 digit mobile number dalein.");
   return;
  }
 
- const booking={
-  service:document.getElementById("service").value,
-  name:document.getElementById("name").value.trim(),
-  phone:phone,
-  village:document.getElementById("village").value.trim(),
-  details:document.getElementById("details").value.trim(),
-  status:"Pending",
-  userId:user.uid,
-  createdAt:serverTimestamp()
- };
+ if(!service || !name || !village || !details){
+  alert("Saari details bharein.");
+  return;
+ }
 
- const btn=document.getElementById("bookBtn");
- btn.disabled=true;
- btn.textContent="Submitting...";
+ const button = document.getElementById("bookingButton");
+ button.disabled = true;
+ button.textContent = "Submitting...";
 
- try {
+ try{
 
-  await addDoc(collection(db,"bookings"),booking);
+  await addDoc(collection(db,"bookings"),{
+   service,
+   name,
+   phone,
+   village,
+   details,
+   status:"Pending",
+   createdAt:serverTimestamp(),
+   userId:auth.currentUser.uid
+  });
 
-  const msg=`GAONSAATHI Booking\nService: ${booking.service}\nName: ${booking.name}\nPhone: ${booking.phone}\nLocation: ${booking.village}\nDetails: ${booking.details}`;
+  document.getElementById("bookingMessage").textContent =
+   "Booking successfully submit ho gayi!";
 
-  alert("Booking successfully submit ho gayi!");
-
-  document.getElementById("bookingForm").reset();
-  document.getElementById("village").value="Pokhraira, Samastipur";
+  document.getElementById("details").value = "";
 
   await loadMyBookings();
 
-  window.open("https://wa.me/919709008290?text="+encodeURIComponent(msg),"_blank");
+  const message =
+   "GAONSAATHI New Booking%0A" +
+   "Service: " + encodeURIComponent(service) + "%0A" +
+   "Name: " + encodeURIComponent(name) + "%0A" +
+   "Phone: " + encodeURIComponent(phone) + "%0A" +
+   "Village: " + encodeURIComponent(village) + "%0A" +
+   "Details: " + encodeURIComponent(details);
 
- } catch(error) {
-  alert("Booking error: "+error.message);
+  window.open(
+   "https://wa.me/" + ADMIN_NUMBER + "?text=" + message,
+   "_blank"
+  );
+
+ }catch(error){
+  alert("Booking error: " + error.message);
+ }finally{
+  button.disabled = false;
+  button.textContent = "Submit Booking";
  }
 
- btn.disabled=false;
- btn.textContent="Submit Booking";
 });
 
+/* CUSTOMER BOOKING HISTORY */
+
+window.loadMyBookings = async function(){
+
+ const area = document.getElementById("myBookings");
+
+ if(!auth.currentUser){
+  area.textContent = "Please login first.";
+  return;
+ }
+
+ area.textContent = "Loading bookings...";
+
+ try{
+
+  const q = query(
+   collection(db,"bookings"),
+   where("userId","==",auth.currentUser.uid)
+  );
+
+  const snapshot = await getDocs(q);
+
+  if(snapshot.empty){
+   area.innerHTML = "<p>Abhi koi booking nahi hai.</p>";
+   return;
+  }
+
+  const bookings = [];
+
+  snapshot.forEach(item=>{
+   bookings.push({
+    id:item.id,
+    ...item.data()
+   });
+  });
+
+  bookings.sort((a,b)=>{
+   const timeA = a.createdAt?.seconds || 0;
+   const timeB = b.createdAt?.seconds || 0;
+   return timeB - timeA;
+  });
+
+  area.innerHTML = "";
+
+  bookings.forEach(booking=>{
+
+   const date = booking.createdAt
+    ? new Date(booking.createdAt.seconds * 1000).toLocaleString("en-IN")
+    : "Processing";
+
+   const div = document.createElement("div");
+   div.className = "booking";
+
+   const heading = document.createElement("h3");
+   heading.textContent = booking.service || "Service";
+
+   const status = document.createElement("p");
+   status.className = "status";
+   status.textContent = "Status: " + (booking.status || "Pending");
+
+   const details = document.createElement("p");
+   details.textContent =
+    "Name: " + (booking.name || "") +
+    "\nVillage: " + (booking.village || "") +
+    "\nDetails: " + (booking.details || "") +
+    "\nDate: " + date;
+
+   details.style.whiteSpace = "pre-line";
+
+   div.appendChild(heading);
+   div.appendChild(status);
+   div.appendChild(details);
+
+   if(booking.status === "Pending"){
+    const cancelButton = document.createElement("button");
+    cancelButton.className = "danger";
+    cancelButton.textContent = "Cancel Booking";
+
+    cancelButton.onclick = ()=>{
+     window.cancelBooking(booking.id,cancelButton);
+    };
+
+    div.appendChild(cancelButton);
+   }
+
+   area.appendChild(div);
+
+  });
+
+ }catch(error){
+  area.textContent = "Booking load error: " + error.message;
+ }
+
+};
+
+/* CANCEL BOOKING */
+
+window.cancelBooking = async function(bookingId,button){
+
+ if(!auth.currentUser){
+  alert("Please login first.");
+  return;
+ }
+
+ if(!confirm("Kya aap booking cancel karna chahte hain?")){
+  return;
+ }
+
+ button.disabled = true;
+
+ try{
+
+  await updateDoc(
+   doc(db,"bookings",bookingId),
+   {status:"Cancelled"}
+  );
+
+  alert("Booking cancel ho gayi.");
+  await loadMyBookings();
+
+ }catch(error){
+  alert("Cancel error: " + error.message);
+  button.disabled = false;
+ }
+
+};
+
 </script>
+
 </body>
 </html>
