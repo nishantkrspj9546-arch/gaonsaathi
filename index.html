@@ -172,6 +172,7 @@ footer{
    </select>
 
    <input id="name" placeholder="Aapka naam" required>
+
    <input id="phone" type="tel" maxlength="10"
     placeholder="10 digit mobile number" required>
 
@@ -195,7 +196,6 @@ footer{
  </div>
 
 </div>
-
 </div>
 
 <footer>
@@ -205,7 +205,7 @@ footer{
 <script type="module">
 
 import { initializeApp }
- from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
  getAuth,
@@ -223,11 +223,12 @@ import {
  getDocs,
  query,
  where,
- orderBy,
  serverTimestamp,
  updateDoc,
  doc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* FIREBASE CONFIG */
 
 const firebaseConfig = {
  apiKey: "AIzaSyAu1m6vTYinwXeeNQeijAP_NKqeshIzI6g",
@@ -250,20 +251,40 @@ const ADMIN_UIDS = [
 
 const ADMIN_NUMBER = "919709008290";
 
-let currentMode = "customer";
+const HOME_URL =
+ "https://nishantkrspj9546-arch.github.io/gaonsaathi/";
+
 let currentUser = null;
+
+/* BACK BUTTON SECURITY */
+
+/*
+ Page restore hone par reload hoga.
+ Page hide hone par customer data screen se hide hoga.
+ Firebase auth dobara check karega.
+*/
+
+window.addEventListener("pagehide",function(){
+ document.getElementById("customerArea").classList.add("hidden");
+ document.getElementById("loginSection").classList.remove("hidden");
+});
+
+window.addEventListener("pageshow",function(event){
+ if(event.persisted){
+  window.location.reload();
+ }
+});
 
 /* LOGIN TABS */
 
 window.showLogin = function(mode){
- currentMode = mode;
 
  document.getElementById("customerLogin").classList.toggle(
-  "hidden", mode !== "customer"
+  "hidden",mode !== "customer"
  );
 
  document.getElementById("adminLogin").classList.toggle(
-  "hidden", mode !== "admin"
+  "hidden",mode !== "admin"
  );
 
  document.getElementById("loginMessage").textContent = "";
@@ -272,6 +293,7 @@ window.showLogin = function(mode){
 /* CUSTOMER SIGNUP */
 
 window.customerSignup = async function(){
+
  const name = document.getElementById("customerName").value.trim();
  const email = document.getElementById("customerEmail").value.trim();
  const password = document.getElementById("customerPassword").value;
@@ -282,6 +304,7 @@ window.customerSignup = async function(){
  }
 
  try{
+
   const result = await createUserWithEmailAndPassword(
    auth,email,password
   );
@@ -290,32 +313,56 @@ window.customerSignup = async function(){
    displayName:name
   });
 
+  markFreshLogin(result.user.uid);
+
   alert("Account successfully create ho gaya!");
+
  }catch(error){
   alert(error.message);
  }
+
 };
 
 /* CUSTOMER LOGIN */
 
 window.customerLoginNow = async function(){
+
  const email = document.getElementById("customerEmail").value.trim();
  const password = document.getElementById("customerPassword").value;
 
+ if(!email || !password){
+  alert("Email aur password bharein.");
+  return;
+ }
+
  try{
-  await signInWithEmailAndPassword(auth,email,password);
+
+  const result = await signInWithEmailAndPassword(
+   auth,email,password
+  );
+
+  markFreshLogin(result.user.uid);
+
  }catch(error){
   alert(error.message);
  }
+
 };
 
 /* ADMIN LOGIN */
 
 window.adminLoginNow = async function(){
+
  const email = document.getElementById("adminEmail").value.trim();
  const password = document.getElementById("adminPassword").value;
 
+ if(!email || !password){
+  alert("Admin email aur password bharein.");
+  return;
+ }
+
  try{
+
   const result = await signInWithEmailAndPassword(
    auth,email,password
   );
@@ -326,26 +373,51 @@ window.adminLoginNow = async function(){
    return;
   }
 
-  window.location.href = "dashboard.html";
+  markFreshLogin(result.user.uid);
+
+  window.location.replace("dashboard.html");
 
  }catch(error){
   alert(error.message);
  }
+
 };
 
-/* 10 MINUTE AUTO LOGOUT SECURITY */
+/* 10 MINUTE AUTO LOGOUT */
 
 const IDLE_LIMIT = 10 * 60 * 1000;
+
 let idleTimer = null;
 let currentSessionUid = null;
 let lastActivity = 0;
+let lastStorageWrite = 0;
+let logoutInProgress = false;
 
 function activityKey(uid){
  return "gaonsaathi_last_activity_" + uid;
 }
 
+/* Fresh successful login ka time */
+
+function markFreshLogin(uid){
+
+ const now = Date.now();
+
+ localStorage.setItem(
+  activityKey(uid),
+  String(now)
+ );
+
+ lastActivity = now;
+ lastStorageWrite = now;
+
+}
+
+/* Timer */
+
 function scheduleAutoLogout(){
- if(!currentSessionUid) return;
+
+ if(!currentSessionUid || logoutInProgress) return;
 
  clearTimeout(idleTimer);
 
@@ -358,43 +430,73 @@ function scheduleAutoLogout(){
  }
 
  idleTimer = setTimeout(autoLogout,remaining);
+
 }
 
+/* User activity */
+
 function recordActivity(){
- if(!currentSessionUid) return;
+
+ if(!currentSessionUid || logoutInProgress) return;
 
  const now = Date.now();
 
- if(now - lastActivity < 5000){
-  scheduleAutoLogout();
-  return;
- }
-
  lastActivity = now;
 
- localStorage.setItem(
-  activityKey(currentSessionUid),
-  String(lastActivity)
- );
+ if(now - lastStorageWrite >= 10000){
+
+  localStorage.setItem(
+   activityKey(currentSessionUid),
+   String(now)
+  );
+
+  lastStorageWrite = now;
+
+ }
 
  scheduleAutoLogout();
+
 }
+
+/* Automatic logout */
 
 async function autoLogout(){
+
+ if(!currentSessionUid || logoutInProgress) return;
+
+ logoutInProgress = true;
+
  clearTimeout(idleTimer);
 
- if(!currentSessionUid) return;
-
+ const uid = currentSessionUid;
  currentSessionUid = null;
 
- alert("Security: 10 minutes inactivity ke karan aap logout ho gaye hain.");
+ try{
 
- await signOut(auth);
+  await signOut(auth);
+
+  localStorage.removeItem(activityKey(uid));
+
+  alert("Security: 10 minutes inactivity ke karan aap logout ho gaye hain.");
+
+  window.location.replace(HOME_URL);
+
+ }catch(error){
+
+  logoutInProgress = false;
+  alert("Logout error: " + error.message);
+
+ }
+
 }
 
+/* Start security */
+
 function startIdleSecurity(user){
+
  clearTimeout(idleTimer);
 
+ logoutInProgress = false;
  currentSessionUid = user.uid;
 
  const savedTime = Number(
@@ -402,6 +504,7 @@ function startIdleSecurity(user){
  );
 
  lastActivity = savedTime || Date.now();
+ lastStorageWrite = lastActivity;
 
  if(Date.now() - lastActivity >= IDLE_LIMIT){
   autoLogout();
@@ -409,12 +512,21 @@ function startIdleSecurity(user){
  }
 
  scheduleAutoLogout();
+
 }
 
+/* Stop security */
+
 function stopIdleSecurity(){
+
  clearTimeout(idleTimer);
+
  currentSessionUid = null;
+ logoutInProgress = false;
+
 }
+
+/* Activity listeners */
 
 [
  "click",
@@ -422,20 +534,34 @@ function stopIdleSecurity(){
  "scroll",
  "touchstart",
  "mousemove"
-].forEach(eventName => {
- document.addEventListener(eventName,recordActivity,{
-  passive:true
- });
+].forEach(eventName=>{
+
+ document.addEventListener(
+  eventName,
+  recordActivity,
+  {passive:true}
+ );
+
 });
 
+/* Multiple tabs activity sync */
+
 window.addEventListener("storage",event=>{
+
  if(
   currentSessionUid &&
   event.key === activityKey(currentSessionUid)
  ){
-  lastActivity = Number(event.newValue) || Date.now();
-  scheduleAutoLogout();
+
+  const newTime = Number(event.newValue);
+
+  if(newTime > lastActivity){
+   lastActivity = newTime;
+   scheduleAutoLogout();
+  }
+
  }
+
 });
 
 /* AUTH STATE */
@@ -445,18 +571,23 @@ onAuthStateChanged(auth,async user=>{
  currentUser = user;
 
  if(!user){
+
   stopIdleSecurity();
 
   document.getElementById("loginSection").classList.remove("hidden");
   document.getElementById("customerArea").classList.add("hidden");
+
   return;
+
  }
 
  startIdleSecurity(user);
 
  if(ADMIN_UIDS.includes(user.uid)){
-  window.location.href = "dashboard.html";
+
+  window.location.replace("dashboard.html");
   return;
+
  }
 
  document.getElementById("loginSection").classList.add("hidden");
@@ -478,8 +609,30 @@ onAuthStateChanged(auth,async user=>{
 /* LOGOUT */
 
 window.logout = async function(){
+
  stopIdleSecurity();
- await signOut(auth);
+
+ const uid = auth.currentUser?.uid;
+
+ try{
+
+  await signOut(auth);
+
+  if(uid){
+   localStorage.removeItem(activityKey(uid));
+  }
+
+  document.getElementById("customerArea").classList.add("hidden");
+  document.getElementById("loginSection").classList.remove("hidden");
+
+  window.location.replace(HOME_URL);
+
+ }catch(error){
+
+  alert("Logout error: " + error.message);
+
+ }
+
 };
 
 /* CREATE BOOKING */
@@ -511,6 +664,7 @@ document.getElementById("bookingForm").addEventListener(
  }
 
  const button = document.getElementById("bookingButton");
+
  button.disabled = true;
  button.textContent = "Submitting...";
 
@@ -548,10 +702,14 @@ document.getElementById("bookingForm").addEventListener(
   );
 
  }catch(error){
+
   alert("Booking error: " + error.message);
+
  }finally{
+
   button.disabled = false;
   button.textContent = "Submit Booking";
+
  }
 
 });
@@ -586,16 +744,21 @@ window.loadMyBookings = async function(){
   const bookings = [];
 
   snapshot.forEach(item=>{
+
    bookings.push({
     id:item.id,
     ...item.data()
    });
+
   });
 
   bookings.sort((a,b)=>{
+
    const timeA = a.createdAt?.seconds || 0;
    const timeB = b.createdAt?.seconds || 0;
+
    return timeB - timeA;
+
   });
 
   area.innerHTML = "";
@@ -617,6 +780,7 @@ window.loadMyBookings = async function(){
    status.textContent = "Status: " + (booking.status || "Pending");
 
    const details = document.createElement("p");
+
    details.textContent =
     "Name: " + (booking.name || "") +
     "\nVillage: " + (booking.village || "") +
@@ -630,15 +794,20 @@ window.loadMyBookings = async function(){
    div.appendChild(details);
 
    if(booking.status === "Pending"){
+
     const cancelButton = document.createElement("button");
+
     cancelButton.className = "danger";
     cancelButton.textContent = "Cancel Booking";
 
     cancelButton.onclick = ()=>{
+
      window.cancelBooking(booking.id,cancelButton);
+
     };
 
     div.appendChild(cancelButton);
+
    }
 
    area.appendChild(div);
@@ -646,7 +815,9 @@ window.loadMyBookings = async function(){
   });
 
  }catch(error){
+
   area.textContent = "Booking load error: " + error.message;
+
  }
 
 };
@@ -674,11 +845,15 @@ window.cancelBooking = async function(bookingId,button){
   );
 
   alert("Booking cancel ho gayi.");
+
   await loadMyBookings();
 
  }catch(error){
+
   alert("Cancel error: " + error.message);
+
   button.disabled = false;
+
  }
 
 };
